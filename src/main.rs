@@ -13,6 +13,8 @@ use iced::Theme;
 use iced::color;
 use iced::widget::responsive;
 use iced::widget::{Column, column};
+use iced::window;
+use iced::window::settings::PlatformSpecific;
 
 use crate::btn::ButtonVariant;
 use crate::btn::btn;
@@ -32,9 +34,16 @@ pub fn main() -> iced::Result {
     .font(include_bytes!("../assets/IBMPlexSans-VariableFont_wdth,wght.ttf").as_slice())
     .default_font(Font::with_name("IBM Plex Sans"))
     .theme(Theme::Light)
-    .window_size(iced::Size {
-        width: 280.0,
-        height: 400.0,
+    .window(window::Settings {
+        platform_specific: PlatformSpecific {
+            application_id: String::from("iced_calculator"),
+            ..Default::default()
+        },
+        size: iced::Size {
+            width: 280.0,
+            height: 400.0,
+        },
+        ..Default::default()
     })
     .run()
 }
