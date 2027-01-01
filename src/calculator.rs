@@ -1,6 +1,5 @@
 use rust_decimal::Decimal;
 use rust_decimal::MathematicalOps;
-use std::f32::consts::PI;
 use std::str::FromStr;
 
 pub struct CalculatorState {
@@ -32,7 +31,7 @@ impl CalculatorState {
     }
 
     pub fn pi(&mut self) {
-        self.current_string = (PI).to_string();
+        self.current_string = decimal_to_string(Decimal::PI);
         self.pending_operand = false;
     }
 
@@ -54,7 +53,7 @@ impl CalculatorState {
     }
 
     pub fn parse_current(&self) -> Decimal {
-        return Decimal::from_str(&self.current_string).unwrap_or(Decimal::ZERO);
+        Decimal::from_str(&self.current_string).unwrap_or(Decimal::ZERO)
     }
 
     pub fn toggle_decimal(&mut self) {
@@ -109,9 +108,7 @@ impl CalculatorState {
             }
             _ => {}
         }
-        self.current_string = new_current
-            .round_dp_with_strategy(9, rust_decimal::RoundingStrategy::MidpointAwayFromZero)
-            .to_string();
+        self.current_string = decimal_to_string(new_current);
         self.previous_decimal = None;
         self.operator = None;
     }
@@ -119,4 +116,11 @@ impl CalculatorState {
     pub fn reset(&mut self) {
         *self = Self::default();
     }
+}
+
+fn decimal_to_string(decimal: Decimal) -> String {
+    decimal
+        .round_dp_with_strategy(9, rust_decimal::RoundingStrategy::MidpointAwayFromZero)
+        .normalize()
+        .to_string()
 }

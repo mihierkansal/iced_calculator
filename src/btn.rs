@@ -5,6 +5,7 @@ use iced::widget::button::Status::Hovered;
 use iced::widget::button::Status::Pressed;
 use iced::widget::{button, text};
 
+#[derive(Clone, Copy)]
 pub enum ButtonVariant {
     Primary,
     Secondary,
@@ -12,13 +13,13 @@ pub enum ButtonVariant {
 
 pub fn btn(
     label: &'static str,
-    action: &'static Message,
-    variant: &'static ButtonVariant,
+    action: Message,
+    variant: ButtonVariant,
 ) -> iced::widget::Button<'static, Message> {
     button(text(label).center().size(20).height(Length::Fill))
         .height(Length::Fill)
         .width(Length::Fill)
-        .style(|theme, status| {
+        .style(move |theme, status| {
             let mut style = button::secondary(theme, status);
 
             match variant {
@@ -46,5 +47,5 @@ pub fn btn(
             style.border.radius = 8.0.into();
             style
         })
-        .on_press(*action)
+        .on_press(action)
 }

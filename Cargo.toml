@@ -6,5 +6,4 @@ edition = "2024"
 [dependencies]
 iced_selection = "0.5.0"
 iced = {version = "0.14.0", features = ["advanced"] }
-rust_decimal = { version="1.43", features = ["maths"] }
-rust-fontconfig = { version = "5.3", features = ["desktop-detect"] }
+rust_decimal = { version="1.43", features = ["maths"] } 
