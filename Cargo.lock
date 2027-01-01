@@ -1192,6 +1192,7 @@ name = "iced_calculator"
 version = "0.1.0"
 dependencies = [
  "iced",
+ "iced_selection",
  "rust-fontconfig",
  "rust_decimal",
 ]
@@ -1292,6 +1293,16 @@ dependencies = [
  "iced_futures",
  "raw-window-handle",
  "thiserror 2.0.22",
+]
+
+[[package]]
+name = "iced_selection"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5ab7ead659318b8eea8f864bafe96f761e244c32e11d55035b99dcf0c56ba757"
+dependencies = [
+ "iced_widget",
+ "unicode-segmentation",
 ]
 
 [[package]]

@@ -3,13 +3,15 @@ mod btn_row;
 mod calculator;
 mod format_operator;
 mod message;
+mod text;
 use iced::Alignment;
 use iced::Font;
 use iced::Length;
 use iced::Padding;
 use iced::Theme;
 use iced::color;
-use iced::widget::{Column, column, text};
+use iced::widget::text::Wrapping;
+use iced::widget::{Column, column};
 use rust_fontconfig::FcDesktopFonts;
 
 use crate::btn::ButtonVariant;
@@ -18,6 +20,7 @@ use crate::btn_row::btn_row;
 use crate::calculator::CalculatorState;
 use crate::format_operator::format_operator;
 use crate::message::Message;
+use crate::text::selectable_text;
 
 fn system_ui_font() -> Font {
     if let Some(ui_font) = FcDesktopFonts::detect().ui {
@@ -37,7 +40,7 @@ pub fn main() -> iced::Result {
     .default_font(system_ui_font())
     .theme(Theme::Light)
     .window_size(iced::Size {
-        width: 260.0,
+        width: 280.0,
         height: 400.0,
     })
     .run()
@@ -70,27 +73,30 @@ impl CalculatorUI {
     fn view(&self) -> Column<'_, Message> {
         column![
             column![
-                text(
+                selectable_text(
                     if let Some(pd) = &self.state.previous_decimal
                         && let Some(op) = &self.state.operator
                     {
                         format!("{} {}", pd, format_operator(op))
                     } else {
                         "".to_string()
-                    }
+                    },
+                    color!(0x959595)
                 )
+                .wrapping(Wrapping::WordOrGlyph)
+                .align_x(Alignment::End)
                 .align_y(Alignment::End)
-                .height(Length::Fill)
-                .color(color!(0x959595))
                 .size(20),
-                text(&self.state.current_string)
+                selectable_text(self.state.current_string.clone(), color!(0x000000))
                     .align_y(Alignment::End)
+                    .align_x(Alignment::End)
+                    .wrapping(Wrapping::WordOrGlyph)
                     .height(Length::Fill)
-                    .size(40)
+                    .size(37.5)
             ]
             .spacing(5)
             .padding(Padding {
-                top: 4.0,
+                top: 20.0,
                 bottom: 4.0,
                 right: 10.0,
                 left: 10.0

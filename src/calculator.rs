@@ -58,6 +58,7 @@ impl CalculatorState {
     }
 
     pub fn toggle_decimal(&mut self) {
+        self.pending_operand = false;
         if self.current_string.ends_with(".") {
             self.current_string = self.current_string.replace(".", "");
         } else if !self.current_string.contains(".") {
@@ -104,11 +105,13 @@ impl CalculatorState {
                 new_current = previous * current;
             }
             '^' => {
-                new_current = previous.powd(current);
+                new_current = previous.checked_powd(current).unwrap_or(current);
             }
             _ => {}
         }
-        self.current_string = new_current.to_string();
+        self.current_string = new_current
+            .round_dp_with_strategy(9, rust_decimal::RoundingStrategy::MidpointAwayFromZero)
+            .to_string();
         self.previous_decimal = None;
         self.operator = None;
     }
