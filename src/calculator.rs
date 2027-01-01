@@ -36,14 +36,10 @@ impl CalculatorState {
     }
 
     pub fn set_operator(&mut self, operator: char) {
-        if self.previous_decimal.is_some()
-            && !self.current_string.is_empty()
-            && !self.pending_operand
-        {
-            self.calculate();
-        }
-
         if !self.pending_operand {
+            if self.previous_decimal.is_some() && !self.current_string.is_empty() {
+                self.calculate();
+            }
             self.previous_decimal = Some(self.parse_current());
         }
         self.current_string = String::from("0");
@@ -78,6 +74,9 @@ impl CalculatorState {
     }
 
     pub fn calculate(&mut self) {
+        if self.pending_operand {
+            return;
+        };
         let Some(previous) = self.previous_decimal else {
             return;
         };
