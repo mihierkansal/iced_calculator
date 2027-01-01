@@ -1,0 +1,135 @@
+mod btn;
+mod btn_row;
+mod calculator;
+mod format_operator;
+mod message;
+use iced::Alignment;
+use iced::Font;
+use iced::Length;
+use iced::Padding;
+use iced::Theme;
+use iced::color;
+use iced::widget::{Column, column, text};
+use rust_fontconfig::FcDesktopFonts;
+
+use crate::btn::ButtonVariant;
+use crate::btn::btn;
+use crate::btn_row::btn_row;
+use crate::calculator::CalculatorState;
+use crate::format_operator::format_operator;
+use crate::message::Message;
+
+fn system_ui_font() -> Font {
+    if let Some(ui_font) = FcDesktopFonts::detect().ui {
+        let name: &'static str = Box::leak(ui_font.family.into_boxed_str());
+        return Font::with_name(name);
+    }
+    Font::DEFAULT
+}
+
+pub fn main() -> iced::Result {
+    iced::application(
+        CalculatorUI::default,
+        CalculatorUI::update,
+        CalculatorUI::view,
+    )
+    .title("Calculator")
+    .default_font(system_ui_font())
+    .theme(Theme::Light)
+    .window_size(iced::Size {
+        width: 260.0,
+        height: 400.0,
+    })
+    .run()
+}
+
+#[derive(Default)]
+struct CalculatorUI {
+    state: CalculatorState,
+}
+
+impl CalculatorUI {
+    fn update(&mut self, message: Message) {
+        match message {
+            Message::Number(char) => {
+                self.state.push_digit(char);
+            }
+            Message::Equal => {
+                self.state.calculate();
+            }
+            Message::Operator(char) => {
+                self.state.set_operator(char);
+            }
+            Message::Clear => self.state.reset(),
+            Message::Pi => self.state.pi(),
+            Message::Decimal => self.state.toggle_decimal(),
+            Message::Sign => self.state.toggle_sign(),
+        }
+    }
+
+    fn view(&self) -> Column<'_, Message> {
+        column![
+            column![
+                text(
+                    if let Some(pd) = &self.state.previous_decimal
+                        && let Some(op) = &self.state.operator
+                    {
+                        format!("{} {}", pd, format_operator(op))
+                    } else {
+                        "".to_string()
+                    }
+                )
+                .align_y(Alignment::End)
+                .height(Length::Fill)
+                .color(color!(0x959595))
+                .size(20),
+                text(&self.state.current_string)
+                    .align_y(Alignment::End)
+                    .height(Length::Fill)
+                    .size(40)
+            ]
+            .spacing(5)
+            .padding(Padding {
+                top: 4.0,
+                bottom: 4.0,
+                right: 10.0,
+                left: 10.0
+            })
+            .align_x(Alignment::End)
+            .width(Length::Fill)
+            .height(100),
+            btn_row([
+                btn("π", &Message::Pi, &ButtonVariant::Secondary),
+                btn("xʸ", &Message::Operator('^'), &ButtonVariant::Secondary),
+                btn("AC", &Message::Clear, &ButtonVariant::Secondary),
+                btn("÷", &Message::Operator('/'), &ButtonVariant::Primary)
+            ]),
+            btn_row([
+                btn("7", &Message::Number('7'), &ButtonVariant::Secondary),
+                btn("8", &Message::Number('8'), &ButtonVariant::Secondary),
+                btn("9", &Message::Number('9'), &ButtonVariant::Secondary),
+                btn("×", &Message::Operator('*'), &ButtonVariant::Primary),
+            ]),
+            btn_row([
+                btn("4", &Message::Number('4'), &ButtonVariant::Secondary),
+                btn("5", &Message::Number('5'), &ButtonVariant::Secondary),
+                btn("6", &Message::Number('6'), &ButtonVariant::Secondary),
+                btn("-", &Message::Operator('-'), &ButtonVariant::Primary),
+            ]),
+            btn_row([
+                btn("1", &Message::Number('1'), &ButtonVariant::Secondary),
+                btn("2", &Message::Number('2'), &ButtonVariant::Secondary),
+                btn("3", &Message::Number('3'), &ButtonVariant::Secondary),
+                btn("+", &Message::Operator('+'), &ButtonVariant::Primary),
+            ]),
+            btn_row([
+                btn("+/-", &Message::Sign, &ButtonVariant::Secondary),
+                btn("0", &Message::Number('0'), &ButtonVariant::Secondary),
+                btn(".", &Message::Decimal, &ButtonVariant::Secondary),
+                btn("=", &Message::Equal, &ButtonVariant::Primary),
+            ]),
+        ]
+        .padding(8)
+        .spacing(6)
+    }
+}
